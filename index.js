@@ -13,6 +13,10 @@ app.get("/", (req, res) => {
   res.sendFile(__dirname + "/index.html");
 });
 
+app.get("/site.webmanifest", (req, res) => {
+  res.sendFile(__dirname + "/site.webmanifest");
+});
+
 // Serve public directory as a static directory.
 app.use("/static", express.static(path.join(__dirname, "public")));
 
