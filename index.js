@@ -22,9 +22,13 @@ server.listen(3000, () => {
 
 // Create a socket.io connection.
 io.on("connection", socket => {
-  console.log("A user connected.");
+  console.log("n: a user connected.");
 
   socket.on("disconnect", () => {
-    console.log("A user disconnected.");
+    console.log("n: a user disconnected.");
+  });
+
+  socket.on("chat-message", message => {
+    console.log("m:", message);
   });
 });
