@@ -2,7 +2,7 @@
   "short_name": "socket-chat",
   "name": "socket-chat",
   "icons": [{
-    "src": "public/img/icon.png",
+    "src": "static/img/icon.png",
     "type": "image/png",
     "sizes": "192x192"
   }],
