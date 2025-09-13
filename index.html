@@ -1,31 +1,208 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="">
-  <title>Socket.IO Chat</title>
+<html>
+  <head>
+    <title>Socket.IO chat</title>
+    <style>
+      body { margin: 0; padding-bottom: 3rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 
-  <!-- Website's icon and manifest -->
-    <link rel="manifest" href="site.webmanifest">
-  <link rel="icon" href="static/img/favicon.ico">
-  <link rel="apple-touch-icon" href="static/img/icon.png">
+      #form { background: rgba(0, 0, 0, 0.15); padding: 0.25rem; position: fixed; bottom: 0; left: 0; right: 0; display: flex; height: 3rem; box-sizing: border-box; backdrop-filter: blur(10px); }
+      #input { border: none; padding: 0 1rem; flex-grow: 1; border-radius: 2rem; margin: 0.25rem; }
+      #input:focus { outline: none; }
+      #form > button, .modal-content button { background: #333; border: none; padding: 0 1rem; margin: 0.25rem; border-radius: 3px; outline: none; color: #fff; }
 
-  <link rel="stylesheet" href="static/css/normalize.css">
-  <link rel="stylesheet" href="static/css/main.css">
+      #messages { list-style-type: none; margin: 0; padding: 0; }
+      #messages > li { padding: 0.5rem 1rem; }
+      #messages > li:nth-child(odd) { background: #efefef; }
 
-  <meta name="theme-color" content="#fafafa">
-</head>
-<body>
+      .modal {
+        position: fixed; /* Stay in place */
+        z-index: 1;      /* Sit on top */
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;                      /* Enable scroll if needed */
+        background-color: rgb(0,0,0);      /* Fallback color */
+        background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+      }
 
-<ul id="messages"></ul>
-<form id="form">
-  <input id="input" autocomplete="off">
-  <button>Send</button>
-</form>
+      .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto; /* 15% from the top and centered */
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;       /* Could be more or less, depending on screen size */
+        max-width: 480px;
+      }
 
-<script src="/socket.io/socket.io.js"></script>
-<script src="static/js/main.js"></script>
-</body>
+      .modal-content input {
+        box-sizing: border-box;
+        display: block;
+        padding: 8px;
+        width: 100%;
+        border: none;
+        /* border-bottom: 1px solid #ccc; */
+        border: 1px solid #ccc;
+        margin-bottom: 16px;
+      }
+
+      .modal-content label {
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .modal-content button {
+        width: 100%;
+        margin: 16px 0;
+        padding: 10px 16px;
+
+        cursor: pointer;
+        /* color: #fff; */
+        /* background-color: #4CAF50; */
+      }
+
+      .modal-content button:hover {
+        color: #000;
+        background-color: #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <form action="">
+          <label for="username"><b>Username</b></label>
+          <input type="text" id="username" name="username" required>
+
+          <!-- <label for="password"><b>Password</b></label>
+          <input type="password" id="password" name="password" required> -->
+
+          <!-- Submit button anomaly -->
+          <button type="submit">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <ul id="messages"></ul>
+    <form id="form" action="">
+      <input id="input" autocomplete="off" /><button>Send</button>
+    </form>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      var socket = io({autoConnect: false});
+
+      var modal = document.getElementById('modal');
+      var loginForm = modal.querySelector('form');
+      var username;
+
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        username = e.target.username.value;
+
+        socket.connect();
+      });
+
+      // When the user clicks anywhere outside of the modal, close it.
+      // window.onclick = function (e) {
+      //   if (e.target == modal) {
+      //     modal.style.display = 'none';
+      //   }
+      // };
+
+      var typingState;
+      var form = document.getElementById('form');
+      var input = document.getElementById('input');
+      var messages = document.getElementById('messages');
+
+      input.addEventListener('input', function (e) {
+        if (e.target.value) {
+          if (!typingState) {
+            socket.emit('typing', true);
+          }
+          typingState = true;
+        } else {
+          socket.emit('typing', false);
+          typingState = false;
+        }
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (input.value) {
+          if (input.value === '/users') {
+            socket.emit('whos online');
+          } else {
+            socket.emit('chat message', input.value);
+
+            var item = document.createElement('li');
+            item.textContent = 'Me: ' + input.value;
+            messages.appendChild(item);
+          }
+
+          window.scrollTo(0, document.body.scrollHeight);
+
+          input.value = '';
+          socket.emit('typing', false);
+          typingState = false;
+        }
+      });
+
+      socket.on('connect', function () {
+        modal.style.display = 'none';
+        socket.emit('user connected', {username});
+      });
+
+      socket.on('user connected', function (user) {
+        var item = document.createElement('li');
+        item.style.textAlign = 'center';
+        item.style.fontWeight = 'bolder';
+        item.textContent = socket.id === user.id ? 
+          'Join the room' : user.username + ' join the room';
+
+        messages.appendChild(item);
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+
+      socket.on('chat message', function (o) {
+        var item = document.createElement('li');
+        item.textContent = o.username + ': ' + o.message;
+        messages.appendChild(item);
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+
+      socket.on('typing', function (o) {
+
+        if (o.status) {
+          var item = document.createElement('li');
+          item.setAttribute('id', o.id);
+          item.textContent = o.username + ' is typing';
+          messages.appendChild(item);
+        } else {
+          document.getElementById(o.id).remove();
+        }
+
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+
+      socket.on('whos online', function (o) {
+        for (const username of o) {
+          var item = document.createElement('li');
+          item.textContent = username;
+          messages.appendChild(item);
+          window.scrollTo(0, document.body.scrollHeight);
+        }
+      });
+
+      socket.on('user disconnect', function (user) {
+        var item = document.createElement('li');
+        item.style.textAlign = 'center';
+        item.style.fontWeight = 'bolder';
+        item.textContent = user.username + ' leave the room';
+
+        messages.appendChild(item);
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+    </script>
+  </body>
 </html>

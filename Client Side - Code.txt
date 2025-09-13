@@ -1,0 +1,28 @@
+var client = require("socket.io-client");
+var socket = client.connect("http://localhost:3000", {
+	reconnection: true;
+	reconnectionDelay: 1000,
+	reconnectionDelayMax: 5000,
+	reconnectionAttempts: Infinity,
+	transports: ["websocket"],
+	secure: false,
+	rejectUnauthorized: false,
+	forceNew: true,
+	timeout: 6000
+});
+
+socket.connect();
+
+socket.emit('Sunil', {
+	data: 'Hello'
+});
+
+socket.on('welcome', function (data) {
+	console.log(data)
+	socket.emit('Sunil', {
+		data: 'Faizan',
+		id: data.id
+	});
+
+	socket.disconnect();
+});

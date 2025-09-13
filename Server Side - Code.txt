@@ -1,0 +1,20 @@
+const server = require('http').createServer();
+const io = require('socket.io')(server, {
+	// path: '/socket.io',
+	serveClient: true,
+	pingInterval: 40000,
+	pingTimeout: 25000,
+	upgradeTimeout: 21000, // Default value is 10000ms, try changing it to 20k or more
+	agent: false,
+	cookie: false,
+	rejectUnauthorized: false,
+	reconnectionDelay: 1000,
+	reconnectionDelayMax: 5000
+});
+
+io.on('connection', function(socket) {
+	socket.emit('welcome', { message: 'Welcome!', id: socket.id });
+	socket.emit('Sunil', console.log);
+});
+
+server.listen(3000);
