@@ -1,31 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="">
-  <title>Socket.IO Chat</title>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="" />
+    <title>Socket.IO Chat</title>
 
-  <!-- Website's icon and manifest -->
-    <link rel="manifest" href="site.webmanifest">
-  <link rel="icon" href="static/img/favicon.ico">
-  <link rel="apple-touch-icon" href="static/img/icon.png">
+    <!-- Website's icon and manifest -->
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="icon" href="static/img/favicon.ico" />
+    <link rel="apple-touch-icon" href="static/img/icon.png" />
 
-  <link rel="stylesheet" href="static/css/normalize.css">
-  <link rel="stylesheet" href="static/css/main.css">
+    <link rel="stylesheet" href="static/css/normalize.css" />
+    <link rel="stylesheet" href="static/css/main.css" />
 
-  <meta name="theme-color" content="#fafafa">
-</head>
-<body>
+    <meta name="theme-color" content="#fafafa" />
+  </head>
+  <body>
+    <ul id="messages"></ul>
+    <form id="form">
+      <input id="input" autocomplete="off" />
+      <button>Send</button>
+    </form>
 
-<ul id="messages"></ul>
-<form id="form">
-  <input id="input" autocomplete="off">
-  <button>Send</button>
-</form>
-
-<script src="/socket.io/socket.io.js"></script>
-<script src="static/js/main.js"></script>
-</body>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="static/js/main.js"></script>
+  </body>
 </html>
